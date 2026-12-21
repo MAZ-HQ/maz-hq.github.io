@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<link rel="canonical" href="https://maz-hq.github.io/deal-analyzer/mao-calculator/"><link rel="icon" href="/assets/logo-256.png">
+<meta name="description" content="Free wholesale MAO calculator: cash buyer's maximum offer (ARV x rule - repairs) and your maximum allowable offer after your assignment fee. Runs in your browser; nothing you type is sent anywhere."><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Wholesale MAO Calculator (Maximum Allowable Offer) | Deal Analyzer - Wholesale MAO (free edition)</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<style>
+:root{--ink:#14201e;--muted:#5b6b68;--line:#d8d2c4;--bg:#f6f3ec;--card:#fff;--acc:#0f5b52;--good:#1d7a3e;--bad:#a3361f}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:20px 24px 8px}h1{margin:0;font-size:24px}header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+nav{display:flex;gap:6px;padding:8px 24px}nav button{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:16px;padding:8px 24px 24px}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+label{display:grid;grid-template-columns:1fr 120px;align-items:center;gap:8px;font-size:14px;margin:6px 0}
+input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;border-bottom:1px solid #eee}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:28px;font-weight:700}.good{color:var(--good)}.bad{color:var(--bad)}.muted{color:var(--muted);font-size:12px}
+.err{color:var(--bad);font-size:13px;min-height:18px}.tools{display:flex;gap:8px;margin-top:12px}
+.tools button{border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:6px;cursor:pointer}
+footer{padding:0 24px 24px;color:var(--muted);font-size:12px}
+@media print{nav,.tools,footer .noprint{display:none}main{grid-template-columns:1fr 1fr}body{background:#fff}}
+</style></head><body>
+<header><h1>Deal Analyzer <small style="font-size:14px;color:#5b6b68">free edition</small></h1><p>Wholesale MAO · Fix &amp; flip profit · Rental cash flow. Works offline; nothing you type leaves this file.</p></header>
+<nav role="tablist">
+  <button role="tab" data-tab="wholesale" aria-selected="true">Wholesale</button>
+  
+  
+</nav>
+<main><section id="inputs"></section><section id="results"></section></main>
+<footer>Estimates for planning only, based on the numbers you enter. Not financial, legal or tax advice; verify ARV, repairs
+and costs with local professionals. <span class="noprint">Print or save as PDF with Ctrl/Cmd+P.</span><br>Free edition: wholesale MAO only. The full Deal Analyzer ($9 on <a href="https://maz-hq.itch.io/deal-analyzer?utm_source=maz-hq.github.io&amp;utm_medium=mao-calculator&amp;utm_campaign=deal-analyzer">itch.io</a> or <a href="https://whop.com/maz-hq/deal-analyzer-calculator/?utm_source=maz-hq.github.io&amp;utm_medium=mao-calculator&amp;utm_campaign=deal-analyzer">Whop</a>) adds Fix &amp; flip profit and Rental cash flow. <a href="/deal-analyzer/">More about Deal Analyzer</a> · <a href="/">MAZ HQ</a>. v1.0.0</footer>
+<script>/* Deal Analyzer calculations. Pure functions, no network, no storage. Money in dollars (numbers), rates in percent.
+   The same formulas are re-implemented independently in tests/reference.py and compared case by case. */
+(function (root) {
+  "use strict";
+
+  function num(v, name) {
+    const x = Number(v);
+    if (!Number.isFinite(x)) throw new Error(name + " must be a number");
+    return x;
+  }
+  function nonneg(v, name) {
+    const x = num(v, name);
+    if (x < 0) throw new Error(name + " cannot be negative");
+    return x;
+  }
+  function round2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }
+
+  /* Monthly principal-and-interest payment of a fully amortising loan. */
+  function payment(principal, annualRatePct, years) {
+    const p = nonneg(principal, "loan amount"), n = nonneg(years, "loan term") * 12;
+    const r = nonneg(annualRatePct, "interest rate") / 100 / 12;
+    if (p === 0) return 0;
+    if (n === 0) throw new Error("loan term must be above zero");
+    if (r === 0) return p / n;
+    return p * r / (1 - Math.pow(1 + r, -n));
+  }
+
+  /* Wholesale: maximum allowable offer by the ARV rule, and what the end buyer keeps. */
+  function wholesale(i) {
+    const arv = nonneg(i.arv, "ARV"), repairs = nonneg(i.repairs, "repairs");
+    const rule = nonneg(i.rulePct, "rule %"), fee = nonneg(i.assignmentFee, "assignment fee");
+    const contract = nonneg(i.contractPrice, "contract price");
+    if (rule > 100) throw new Error("rule % cannot exceed 100");
+    const buyerMax = arv * rule / 100 - repairs;          // what a cash buyer pays at most
+    const mao = buyerMax - fee;                          // your maximum offer to the seller
+    const buyerPrice = contract + fee;                   // what the end buyer pays you
+    return { buyerMax: round2(buyerMax), mao: round2(mao), buyerPrice: round2(buyerPrice),
+             spreadToBuyerMax: round2(buyerMax - buyerPrice), works: buyerPrice <= buyerMax && contract <= mao };
+  }
+
+  /* Fix and flip: profit after buying, financing, holding and selling costs. */
+  function flip(i) {
+    const price = nonneg(i.purchasePrice, "purchase price"), repairs = nonneg(i.repairs, "repairs");
+    const arv = nonneg(i.arv, "ARV"), months = nonneg(i.holdMonths, "holding months");
+    const buyCost = price * nonneg(i.buyClosingPct, "buying costs %") / 100;
+    const sellCost = arv * nonneg(i.sellCostPct, "selling costs %") / 100;
+    const loan = (price + repairs) * nonneg(i.loanPct, "loan %") / 100;
+    if (i.loanPct > 100) throw new Error("loan % cannot exceed 100");
+    const points = loan * nonneg(i.pointsPct, "points %") / 100;
+    const interest = loan * nonneg(i.interestPct, "interest %") / 100 / 12 * months;   // interest-only
+    const holding = nonneg(i.monthlyHolding, "monthly holding costs") * months;
+    const totalCost = price + repairs + buyCost + sellCost + points + interest + holding;
+    const cashIn = price + repairs + buyCost + points + interest + holding - loan;
+    const profit = arv - totalCost;
+    return { buyCost: round2(buyCost), sellCost: round2(sellCost), loan: round2(loan), points: round2(points),
+             interest: round2(interest), holding: round2(holding), totalCost: round2(totalCost),
+             cashIn: round2(cashIn), profit: round2(profit),
+             roiPct: cashIn > 0 ? round2(profit / cashIn * 100) : null,
+             marginPct: arv > 0 ? round2(profit / arv * 100) : null };
+  }
+
+  /* Rental: monthly cash flow, cap rate, cash-on-cash return and DSCR. */
+  function rental(i) {
+    const price = nonneg(i.purchasePrice, "purchase price"), rent = nonneg(i.monthlyRent, "rent");
+    const down = price * nonneg(i.downPct, "down payment %") / 100;
+    if (i.downPct > 100) throw new Error("down payment % cannot exceed 100");
+    const loan = price - down;
+    const pi = payment(loan, i.interestPct, i.termYears);
+    const egi = rent * (1 - nonneg(i.vacancyPct, "vacancy %") / 100);
+    const opex = rent * (nonneg(i.managementPct, "management %") + nonneg(i.maintenancePct, "maintenance %")
+                 + nonneg(i.capexPct, "capex %")) / 100
+                 + (nonneg(i.annualTaxes, "taxes") + nonneg(i.annualInsurance, "insurance")) / 12
+                 + nonneg(i.monthlyOther, "other monthly costs");
+    const noiMonthly = egi - opex;
+    const cashflow = noiMonthly - pi;
+    const cashIn = down + price * nonneg(i.closingPct, "closing costs %") / 100 + nonneg(i.rehab, "rehab");
+    return { loan: round2(loan), monthlyPI: round2(pi), noiMonthly: round2(noiMonthly), cashflow: round2(cashflow),
+             annualCashflow: round2(cashflow * 12), capRatePct: price > 0 ? round2(noiMonthly * 12 / price * 100) : null,
+             cashOnCashPct: cashIn > 0 ? round2(cashflow * 12 / cashIn * 100) : null,
+             dscr: pi > 0 ? round2(noiMonthly / pi) : null, cashIn: round2(cashIn) };
+  }
+
+  root.DealCalc = { payment: payment, wholesale: wholesale, flip: flip, rental: rental, round2: round2 };
+})(typeof window !== "undefined" ? window : this);
+</script>
+<script>
+"use strict";
+const F = {
+  wholesale: [["arv","After-repair value (ARV) $",200000],["rulePct","Buyer's rule % of ARV",70],["repairs","Repair estimate $",30000],
+              ["assignmentFee","Your assignment fee $",10000],["contractPrice","Your contract price $",95000]],
+  flip: [["purchasePrice","Purchase price $",120000],["repairs","Repairs $",40000],["arv","Sale price (ARV) $",230000],
+         ["holdMonths","Months held",5],["buyClosingPct","Buying costs %",2],["sellCostPct","Selling costs % (agent, closing)",8],
+         ["loanPct","Loan % of price + repairs",90],["pointsPct","Lender points %",2],["interestPct","Interest % per year (interest-only)",12],
+         ["monthlyHolding","Holding costs $/month",650]],
+  rental: [["purchasePrice","Purchase price $",250000],["monthlyRent","Rent $/month",2100],["downPct","Down payment %",25],
+           ["interestPct","Interest % per year",7.25],["termYears","Loan term (years)",30],["vacancyPct","Vacancy %",5],
+           ["managementPct","Management % of rent",8],["maintenancePct","Maintenance % of rent",5],["capexPct","CapEx reserve % of rent",5],
+           ["annualTaxes","Property taxes $/year",3000],["annualInsurance","Insurance $/year",1400],["monthlyOther","Other $/month (HOA, utilities)",0],
+           ["closingPct","Closing costs %",3],["rehab","Rehab at purchase $",5000]]
+};
+const money = x => x === null ? "-" : (x < 0 ? "-$" : "$") + Math.abs(x).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const pct = x => x === null ? "-" : x.toFixed(2) + "%";
+let tab = "wholesale"; const state = {};
+for (const k in F) state[k] = Object.fromEntries(F[k].map(f => [f[0], f[2]]));
+function el(t, a, kids) { const e = document.createElement(t); Object.assign(e, a || {}); (kids || []).forEach(k => e.append(k)); return e; }
+function renderInputs() {
+  const s = document.getElementById("inputs"); s.replaceChildren(el("h2", {textContent: "Inputs"}));
+  for (const [k, lab] of F[tab]) {
+    const i = el("input", {type: "number", step: "any", value: state[tab][k], id: "in_" + k});
+    i.addEventListener("input", () => { state[tab][k] = i.value; renderResults(); });
+    s.append(el("label", {htmlFor: "in_" + k}, [lab, i]));
+  }
+  const tools = el("div", {className: "tools"});
+  const reset = el("button", {textContent: "Reset example"}); reset.onclick = () => { state[tab] = Object.fromEntries(F[tab].map(f => [f[0], f[2]])); renderInputs(); renderResults(); };
+  const print = el("button", {textContent: "Print / PDF"}); print.onclick = () => window.print();
+  tools.append(reset, print); s.append(tools);
+}
+function rows(list) { return el("table", {}, list.map(([a, b, cls]) => el("tr", {}, [el("td", {textContent: a}), el("td", {textContent: b, className: cls || ""})]))); }
+function renderResults() {
+  const s = document.getElementById("results"); s.replaceChildren(el("h2", {textContent: "Results"}));
+  const inp = Object.fromEntries(Object.entries(state[tab]).map(([k, v]) => [k, v === "" ? NaN : Number(v)]));
+  let r; try { r = DealCalc[tab](inp); } catch (e) { s.append(el("p", {className: "err", textContent: e.message})); return; }
+  if (tab === "wholesale") {
+    s.append(el("div", {className: "muted", textContent: "Maximum allowable offer to the seller"}), el("div", {className: "big", textContent: money(r.mao)}),
+      rows([["Cash buyer's maximum (ARV × rule − repairs)", money(r.buyerMax)], ["End buyer pays you (contract + fee)", money(r.buyerPrice)],
+            ["Room left under buyer's maximum", money(r.spreadToBuyerMax), r.spreadToBuyerMax >= 0 ? "good" : "bad"],
+            ["Verdict", r.works ? "Works at these numbers" : "Does not work: lower the contract or the fee", r.works ? "good" : "bad"]]));
+  } else if (tab === "flip") {
+    s.append(el("div", {className: "muted", textContent: "Estimated profit"}), el("div", {className: "big " + (r.profit >= 0 ? "good" : "bad"), textContent: money(r.profit)}),
+      rows([["Cash you need in", money(r.cashIn)], ["Return on cash", pct(r.roiPct)], ["Profit as % of sale price", pct(r.marginPct)],
+            ["Loan", money(r.loan)], ["Points", money(r.points)], ["Interest", money(r.interest)], ["Holding costs", money(r.holding)],
+            ["Buying costs", money(r.buyCost)], ["Selling costs", money(r.sellCost)], ["Total cost", money(r.totalCost)]]));
+  } else {
+    s.append(el("div", {className: "muted", textContent: "Monthly cash flow"}), el("div", {className: "big " + (r.cashflow >= 0 ? "good" : "bad"), textContent: money(r.cashflow)}),
+      rows([["Annual cash flow", money(r.annualCashflow)], ["Cash-on-cash return", pct(r.cashOnCashPct)], ["Cap rate", pct(r.capRatePct)],
+            ["DSCR (NOI ÷ loan payment)", r.dscr === null ? "no loan" : r.dscr.toFixed(2), r.dscr !== null && r.dscr < 1.2 ? "bad" : ""],
+            ["Net operating income / month", money(r.noiMonthly)], ["Loan payment (P&I) / month", money(r.monthlyPI)],
+            ["Loan amount", money(r.loan)], ["Cash you need in", money(r.cashIn)]]));
+  }
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  tab = b.dataset.tab; document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b)); renderInputs(); renderResults(); });
+renderInputs(); renderResults();
+</script></body></html>
