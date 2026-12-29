@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <link rel="canonical" href="https://maz-hq.github.io/deal-analyzer/mao-calculator/"><link rel="icon" href="/assets/logo-256.png">
-<meta name="description" content="Free wholesale MAO calculator: cash buyer's maximum offer (ARV x rule - repairs) and your maximum allowable offer after your assignment fee. Runs in your browser; nothing you type is sent anywhere."><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Free Wholesale MAO Calculator (Maximum Allowable Offer) | Deal Analyzer - Wholesale MAO (free edition)</title>
+<meta name="description" content="Maximum allowable offer calculator: cash buyer's maximum offer (ARV x rule - repairs) and your maximum allowable offer after your assignment fee. Runs in your browser; nothing you type is sent anywhere."><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maximum allowable offer (MAO) calculator</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
 <style>
 :root{--ink:#14201e;--muted:#5b6b68;--line:#d8d2c4;--bg:#f6f3ec;--card:#fff;--acc:#0f5b52;--good:#1d7a3e;--bad:#a3361f}
@@ -22,7 +22,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;bord
 footer{padding:0 24px 24px;color:var(--muted);font-size:12px}
 @media print{nav,.tools,footer .noprint{display:none}main{grid-template-columns:1fr 1fr}body{background:#fff}}
 </style></head><body>
-<header><h1>Deal Analyzer <small style="font-size:14px;color:#5b6b68">free edition</small></h1><p>Wholesale MAO · Fix &amp; flip profit · Rental cash flow. Works offline; nothing you type leaves this file.</p></header>
+<header><h1>Maximum offer calculator</h1><p>Works offline; nothing you type leaves this file.</p></header>
 <nav role="tablist">
   <button role="tab" data-tab="wholesale" aria-selected="true">Wholesale</button>
   
@@ -30,7 +30,7 @@ footer{padding:0 24px 24px;color:var(--muted);font-size:12px}
 </nav>
 <main><section id="inputs"></section><section id="results"></section></main>
 <footer>Estimates for planning only, based on the numbers you enter. Not financial, legal or tax advice; verify ARV, repairs
-and costs with local professionals. <span class="noprint">Print or save as PDF with Ctrl/Cmd+P.</span><br>Free edition: wholesale MAO only. The full Deal Analyzer ($9 on <a href="https://maz-hq.itch.io/deal-analyzer?utm_source=maz-hq.github.io&amp;utm_medium=mao-calculator&amp;utm_campaign=deal-analyzer">itch.io</a> or <a href="https://whop.com/maz-hq/deal-analyzer-calculator/?utm_source=maz-hq.github.io&amp;utm_medium=mao-calculator&amp;utm_campaign=deal-analyzer">Whop</a>) adds Fix &amp; flip profit and Rental cash flow. <a href="/deal-analyzer/">More about Deal Analyzer</a> · <a href="/">MAZ HQ</a>. v1.0.0</footer>
+and costs with local professionals. <span class="noprint">Print or save as PDF with Ctrl/Cmd+P.</span><br><a href="/deal-analyzer/">The formulas</a> · <a href="/">MAZ HQ</a>. v1.0.0</footer>
 <script>/* Deal Analyzer calculations. Pure functions, no network, no storage. Money in dollars (numbers), rates in percent.
    The same formulas are re-implemented independently in tests/reference.py and compared case by case. */
 (function (root) {
