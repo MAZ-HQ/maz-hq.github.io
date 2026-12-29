@@ -1,14 +1,31 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Outpostry: isometric base building sprites with construction and damage stages</title><meta name="description" content="Make isometric buildings for your strategy game: 24 buildings, each in five stages from foundation to ruin, with walls that join, team colours and Godot 4 nodes. Free version; full version $9.99."><link rel="canonical" href="https://maz-hq.github.io/outpostry/"><meta property="og:title" content="Outpostry: isometric base building sprites with construction and damage stages"><meta property="og:description" content="Make isometric buildings for your strategy game: 24 buildings, each in five stages from foundation to ruin, with walls that join, team colours and Godot 4 nodes. Free version; full version $9.99."><meta property="og:url" content="https://maz-hq.github.io/outpostry/"><meta property="og:type" content="website"><meta name="referrer" content="no-referrer-when-downgrade"><meta property="og:image" content="https://maz-hq.github.io/outpostry/cover.png"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "Outpostry", "description": "Make isometric buildings for your strategy game: 24 buildings, each in five stages from foundation to ruin, with walls that join, team colours and Godot 4 nodes. Free version; full version $9.99.", "image": "https://maz-hq.github.io/outpostry/cover.png", "brand": {"@type": "Brand", "name": "MAZ HQ"}, "offers": [{"@type": "Offer", "price": "9.99", "priceCurrency": "USD", "url": "https://maz-hq.itch.io/outpostry", "availability": "https://schema.org/InStock", "seller": {"@type": "Organization", "name": "itch.io"}}]}</script><link rel="icon" href="/assets/logo-256.png"><link rel="stylesheet" href="/assets/site.css"></head>
+<title>Outpostry: browser demo and sprite sheet documentation</title><meta name="description" content="Browser demo of Outpostry, a program that draws isometric buildings in five stages, with documentation of its sprite sheets, JSON data and Godot 4 node."><link rel="canonical" href="https://maz-hq.github.io/outpostry/"><meta property="og:title" content="Outpostry: browser demo and sprite sheet documentation"><meta property="og:description" content="Browser demo of Outpostry, a program that draws isometric buildings in five stages, with documentation of its sprite sheets, JSON data and Godot 4 node."><meta property="og:url" content="https://maz-hq.github.io/outpostry/"><meta property="og:type" content="website"><meta property="og:image" content="https://maz-hq.github.io/outpostry/cover.png"><link rel="icon" href="/assets/logo-256.png"><link rel="stylesheet" href="/assets/site.css"></head>
 <body><header><div class="w"><a href="/"><img src="/assets/logo-256.png" alt="MAZ HQ"></a><span class="n">MAZ<small>HQ</small></span></div></header>
-<main class="w"><div class="kind">Tool for game developers</div><h1>Outpostry</h1><div class="hero"><img src="/outpostry/cover.png" alt="Outpostry"></div>
-<p>Make isometric buildings for your strategy game: 24 buildings, each in five stages from foundation to ruin, with walls that join, team colours and Godot 4 nodes. Free version; full version $9.99.</p><h2>Try it free</h2><p><a class="btn free" href="try/">Try it now in your browser</a><a class="btn free" href="https://maz-hq.itch.io/outpostry?utm_source=maz-hq.github.io&amp;utm_medium=outpostry-free&amp;utm_campaign=outpostry">Free version on itch.io (2 buildings)</a></p><h2>Build it, damage it, ruin it</h2>
+<main class="w">
+<div class="kind">Demo and documentation</div><h1>Outpostry</h1><p>Outpostry is a program that draws isometric pixel buildings for strategy games. It is one HTML file, and it draws every sprite from fixed shapes with code.</p>
+<p><a class="btn free" href="try/">Open the demo in your browser</a><a class="btn free" href="https://github.com/MAZ-HQ/outpostry-godot-sample">Godot 4 sample on GitHub (MIT)</a></p>
 <p><img src="/outpostry/demo.gif" alt="A base being built, changing team colour and burning, recorded in Godot" style="width:100%;max-width:640px;border:1px solid #d9d9db;border-radius:8px"></p>
-<p>A strategy game needs more than one picture per building. Outpostry gives you the foundation, the half-built frame, the finished building, the damaged one and the ruin, from four sides and in every player's colour.</p>
-<p><img src="/outpostry/stages.png" alt="Five stages: foundation, half built, finished, damaged, ruined" style="width:100%;max-width:640px;border:1px solid #d9d9db;border-radius:8px"></p>
-<ul><li>24 buildings in three sizes and four settings, by day or night</li><li>Concrete walls, sandbags and wire fence that join at corners and crossings</li><li>Looping fire and smoke</li><li>PNG sheets with separate shadow and team-colour layers, and a JSON data file</li><li>Ready-made nodes for Godot 4, tested with Godot 4.8</li></ul>
-<p><img src="/outpostry/catalogue.png" alt="All 24 buildings" style="width:100%;max-width:640px;border:1px solid #d9d9db;border-radius:8px"></p>
-<p>It is one HTML file that works offline, tested in Microsoft Edge on Windows. Use the sprites in any number of free or paid games. No units or ground tiles; not tested in Unity or GameMaker.</p>
-<p style="color:#5b5d62">AI tools wrote the program that draws the sprites, and the texts. The program itself contains no AI.</p>
-<h2>Full version</h2><p><a class="btn buy" href="https://maz-hq.itch.io/outpostry?utm_source=maz-hq.github.io&amp;utm_medium=outpostry&amp;utm_campaign=outpostry">Get the full version on itch.io ($9.99)</a></p></main><footer class="w"><a href="/">All products</a><a href="/affiliates/">Affiliates</a><a href="/privacy/">Privacy</a>
-<span>MAZ HQ · Sold on itch.io and Whop</span></footer></body></html>
+<h2>Five stages, four directions</h2><p><img src="/outpostry/stages.png" alt="Five stages: foundation, half built, finished, damaged, ruined" style="width:100%;max-width:640px;border:1px solid #d9d9db;border-radius:8px"></p>
+<p>Each building is one sheet of 20 sprites. Rows are the stages, columns the directions.</p>
+<ul><li>Rows: <code>build1</code> (foundation), <code>build2</code> (half built), <code>intact</code>, <code>damaged</code>, <code>ruined</code></li>
+<li>Columns: <code>SW</code>, <code>NW</code>, <code>NE</code>, <code>SE</code>, the way the front faces on screen</li>
+<li>Tiles are twice as wide as high: 32 x 16 pixels, or 64 x 32 at double size</li></ul>
+<h2>Files for one building</h2><ul><li><code>name.png</code>: the colour sheet</li><li><code>name_shadow.png</code>: the shadow, so a game can set its strength</li><li><code>name_team.png</code>: a mask of the parts that take a player's colour</li><li><code>name.json</code>: position, size and ground point of every sprite</li></ul>
+<h2>The JSON file</h2><pre style="background:#fff;border:1px solid #d9d9db;border-radius:8px;padding:14px;overflow:auto">{
+ "building": "barracks",
+ "tiles": 3,
+ "tileSize": [32, 16],
+ "frame": [132, 110],
+ "frames": [
+  { "name": "barracks_build1_SW", "state": "build1", "direction": "SW",
+    "x": 0, "y": 0, "w": 132, "h": 110, "pivot": [66, 80] }
+ ]
+}</pre><p>This is shortened: the real file lists all 20 frames and the drawing options. <code>pivot</code> is the centre of the footprint on the ground, in pixels from the top left corner of the sprite. Put that point on the centre of the tiles and the building stands correctly.</p>
+<h2>In Godot 4</h2><p>The open source sample has a node that reads the JSON file, shows the right sprite and recolours the team while the game runs. Tested with Godot 4.8.</p>
+<pre style="background:#fff;border:1px solid #d9d9db;border-radius:8px;padding:14px;overflow:auto">var barracks := OutpostrySampleBuilding.new()
+barracks.data_file = "res://addons/outpostry_sample/buildings_2x/barracks/barracks.json"
+barracks.recolour_team = true
+barracks.team_colour = Color.ROYAL_BLUE
+add_child(barracks)
+barracks.construct(4.0)</pre>
+<p style="color:#5b5d62">The demo has two buildings. It was tested in Microsoft Edge on Windows. AI tools wrote the program that draws the sprites, and the texts. The program itself contains no AI.</p></main><footer class="w"><a href="/">Projects</a><a href="https://github.com/MAZ-HQ">GitHub</a><a href="/privacy/">Privacy</a><span>MAZ HQ</span></footer></body></html>
